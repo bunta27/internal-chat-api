@@ -13,4 +13,5 @@ class DepartmentController extends Controller
             ['id' => 2, 'name' => '業務部'],
         ]);
     }
+
 }
