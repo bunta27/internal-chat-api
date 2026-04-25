@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\DepartmentController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\MessageReadController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -18,3 +19,5 @@ Route::delete('/groups/{id}', [GroupController::class, 'destroy']);
 
 Route::get('/messages', [MessageController::class, 'index']);
 Route::post('/messages', [MessageController::class, 'store']);
+Route::get('/unread-counts', [MessageReadController::class, 'index']);
+Route::post('/messages/mark-read', [MessageReadController::class, 'store']);
