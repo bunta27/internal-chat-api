@@ -68,4 +68,16 @@ class GroupController extends Controller
             'members' => $group->users->pluck('name')->values()->all(),
         ]);
     }
+
+    public function destroy(int $id)
+{
+    $group = ChatGroup::query()->findOrFail($id);
+
+    $group->users()->detach();
+    $group->delete();
+
+    return response()->json([
+        'message' => 'グループを削除しました。',
+    ]);
+}
 }
