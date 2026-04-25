@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\ChatGroup;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class GroupController extends Controller
+{
+    public function index()
+    {
+        $groups = ChatGroup::query()
+            ->with('users:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(function (ChatGroup $group) {
+                return [
+                    'id' => $group->id,
+                    'name' => $group->name,
+                    'targetKey' => $group->target_key,
+                    'members' => $group->users->pluck('name')->values()->all(),
+                ];
+            })
+            ->values();
+
+        return response()->json($groups);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string'],
+            'memberIds' => ['required', 'array', 'min:2'],
+            'memberIds.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $memberIds = collect($validated['memberIds'])
+            ->unique()
+            ->sort()
+            ->values();
+
+        $targetKey = 'group:' . $memberIds->implode('|');
+
+        $group = ChatGroup::query()->firstOrCreate(
+            ['target_key' => $targetKey],
+            ['name' => $validated['name']]
+        );
+
+        if ($group->name !== $validated['name']) {
+            $group->update(['name' => $validated['name']]);
+        }
+
+        $group->users()->sync($memberIds->all());
+        $group->load('users:id,name');
+
+        return response()->json([
+            'id' => $group->id,
+            'name' => $group->name,
+            'targetKey' => $group->target_key,
+            'members' => $group->users->pluck('name')->values()->all(),
+        ]);
+    }
+}

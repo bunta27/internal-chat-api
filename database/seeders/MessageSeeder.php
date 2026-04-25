@@ -74,7 +74,7 @@ class MessageSeeder extends Seeder
             ],
             [
                 'id' => 7,
-                'target_key' => 'group:田中 太郎|佐藤 花子',
+                'target_key' => 'group:1|2',
                 'sender_id' => 4,
                 'sender' => '中村 ぶんた',
                 'text' => 'グループチャットです。',
