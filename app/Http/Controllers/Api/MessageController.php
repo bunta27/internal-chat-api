@@ -11,6 +11,7 @@ class MessageController extends Controller
     public function index(Request $request)
     {
         $targetKey = $request->query('targetKey', '');
+        $currentUserName = $request->query('currentUserName', '');
 
         if ($targetKey === '') {
             return response()->json([]);
@@ -20,14 +21,14 @@ class MessageController extends Controller
             ->where('target_key', $targetKey)
             ->orderBy('id')
             ->get()
-            ->map(function (Message $message) {
+            ->map(function (Message $message) use ($currentUserName) {
                 return [
                     'id' => $message->id,
                     'sender' => $message->sender,
                     'text' => $message->text,
                     'time' => optional($message->sent_at)->format('H:i')
                         ?? $message->created_at->format('H:i'),
-                    'type' => 'sent',
+                    'type' => $message->sender === $currentUserName ? 'sent' : 'received',
                 ];
             })
             ->values();

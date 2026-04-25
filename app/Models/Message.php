@@ -8,6 +8,7 @@ class Message extends Model
 {
     protected $fillable = [
         'target_key',
+        'sender_id',
         'sender',
         'text',
         'sent_at',
@@ -16,4 +17,9 @@ class Message extends Model
     protected $casts = [
         'sent_at' => 'datetime',
     ];
+
+    public function senderUser()
+    {
+        return $this->belongsTo(User::class, 'sender_id');
+    }
 }
