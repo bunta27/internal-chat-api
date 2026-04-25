@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\MessageRead;
 
 class Message extends Model
 {
@@ -27,5 +26,10 @@ class Message extends Model
     public function reads()
     {
         return $this->hasMany(MessageRead::class);
+    }
+
+    public function attachment()
+    {
+        return $this->hasOne(MessageAttachment::class);
     }
 }
