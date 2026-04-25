@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\MessageReadController;
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/users', [UserController::class, 'index']);
+Route::patch('/users/{id}/profile', [UserController::class, 'updateProfile']);
 Route::get('/departments', [DepartmentController::class, 'index']);
 Route::get('/groups', [GroupController::class, 'index']);
 Route::post('/groups', [GroupController::class, 'store']);
