@@ -22,7 +22,23 @@ class MessageController extends Controller
             ->where('target_key', $targetKey)
             ->orderBy('id')
             ->get()
-            ->map(function (Message $message) use ($currentUserId) {
+            ->map(function (Message $message) use ($currentUserId, $targetKey) {
+                $isSentByCurrentUser = $message->sender_id === $currentUserId;
+
+                $readStatus = null;
+
+                if ($isSentByCurrentUser && str_starts_with($targetKey, 'user:')) {
+                    $otherUserId = (int) str_replace('user:', '', $targetKey);
+
+                    if ($otherUserId > 0 && $otherUserId !== $currentUserId) {
+                        $isReadByOtherUser = $message->reads()
+                            ->where('user_id', $otherUserId)
+                            ->exists();
+
+                        $readStatus = $isReadByOtherUser ? 'read' : 'unread';
+                    }
+                }
+
                 return [
                     'id' => $message->id,
                     'senderId' => $message->sender_id,
@@ -30,7 +46,8 @@ class MessageController extends Controller
                     'text' => $message->text,
                     'time' => optional($message->sent_at)->format('H:i')
                         ?? $message->created_at->format('H:i'),
-                    'type' => $message->sender_id === $currentUserId ? 'sent' : 'received',
+                    'type' => $isSentByCurrentUser ? 'sent' : 'received',
+                    'readStatus' => $readStatus,
                 ];
             })
             ->values();
