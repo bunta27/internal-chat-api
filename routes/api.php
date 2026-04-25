@@ -13,3 +13,4 @@ Route::post('/messages', [MessageController::class, 'store']);
 Route::get('/groups', [GroupController::class, 'index']);
 Route::post('/groups', [GroupController::class, 'store']);
 Route::delete('/groups/{id}', [GroupController::class, 'destroy']);
+Route::patch('/groups/{id}', [GroupController::class, 'update']);

@@ -70,14 +70,36 @@ class GroupController extends Controller
     }
 
     public function destroy(int $id)
-{
-    $group = ChatGroup::query()->findOrFail($id);
+    {
+        $group = ChatGroup::query()->findOrFail($id);
 
-    $group->users()->detach();
-    $group->delete();
+        $group->users()->detach();
+        $group->delete();
 
-    return response()->json([
-        'message' => 'グループを削除しました。',
-    ]);
-}
+        return response()->json([
+            'message' => 'グループを削除しました。',
+        ]);
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string'],
+        ]);
+
+        $group = ChatGroup::query()->findOrFail($id);
+
+        $group->update([
+            'name' => $validated['name'],
+        ]);
+
+        $group->load('users:id,name');
+
+        return response()->json([
+            'id' => $group->id,
+            'name' => $group->name,
+            'targetKey' => $group->target_key,
+            'members' => $group->users->pluck('name')->values()->all(),
+        ]);
+    }
 }
