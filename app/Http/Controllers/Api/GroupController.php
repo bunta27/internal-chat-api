@@ -43,14 +43,20 @@ class GroupController extends Controller
 
         $targetKey = 'group:' . $memberIds->implode('|');
 
-        $group = ChatGroup::query()->firstOrCreate(
-            ['target_key' => $targetKey],
-            ['name' => $validated['name']]
-        );
+        $existingGroup = ChatGroup::query()
+            ->where('target_key', $targetKey)
+            ->first();
 
-        if ($group->name !== $validated['name']) {
-            $group->update(['name' => $validated['name']]);
+        if ($existingGroup) {
+            return response()->json([
+                'message' => '同じメンバーのグループは既に存在します。',
+            ], 422);
         }
+
+        $group = ChatGroup::create([
+            'name' => $validated['name'],
+            'target_key' => $targetKey,
+        ]);
 
         $group->users()->sync($memberIds->all());
         $group->load('users:id,name');
