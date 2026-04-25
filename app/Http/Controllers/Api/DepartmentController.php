@@ -9,9 +9,16 @@ class DepartmentController extends Controller
     public function index()
     {
         return response()->json([
-            ['id' => 1, 'name' => '総務部'],
-            ['id' => 2, 'name' => '業務部'],
+            [
+                'id' => 1,
+                'name' => '総務部',
+                'targetKey' => 'department:1',
+            ],
+            [
+                'id' => 2,
+                'name' => '業務部',
+                'targetKey' => 'department:2',
+            ],
         ]);
     }
-
 }
